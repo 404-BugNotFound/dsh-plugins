@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH plugin workspace",
+    "zh": "DSH 插件工作区"
+  },
+  "description": {
+    "en": "DeepSeek Harness plugin bundles maintained in one workspace.",
+    "zh": "统一维护的 DeepSeek Harness 插件工作区。"
+  },
+  "plugins": [
+    {
+      "name": "@local/session-overview-sidebar",
+      "title": {
+        "en": "Session overview sidebar",
+        "zh": "会话概览侧栏"
+      },
+      "description": {
+        "en": "Adds project-less Chats above the Workspace browser and an always-visible Overview in place of the session panel's Environment section: workspace/Git details, balance refresh, subagents with model/reasoning and state icons, gray spinners for running sessions, and per-session or all-session MCP switches. The session header keeps only Open in Explorer, an Overview-panel toggle and a sidebar toggle; there is no Overview tab.",
+        "zh": "在左侧工作区上方增加“聊天”区，并把概览卡片放到右侧常驻会话面板（取代原“环境”分栏）：工作区/Git 信息、可手动刷新的余额、带模型/思考等级和状态图标的子智能体、运行中会话的灰色转圈图标，以及可按当前会话或所有会话配置并即时生效的 MCP 开关；会话右上角仅保留“在 Explorer 中打开”、概览面板开关和侧边栏切换按钮，不再提供概览标签页。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij4KICA8cmVjdCB4PSI0IiB5PSI1IiB3aWR0aD0iMjEuNSIgaGVpZ2h0PSIyNiIgcng9IjUiIGZpbGw9IiNFRUYzRjkiIHN0cm9rZT0iIzQxNTY2RiIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KICA8cmVjdCB4PSI4IiB5PSI5LjUiIHdpZHRoPSIxMy41IiBoZWlnaHQ9IjQuNSIgcng9IjIuMjUiIGZpbGw9IiM5REI0Q0EiLz4KICA8cmVjdCB4PSI4IiB5PSIxNi41IiB3aWR0aD0iMTMuNSIgaGVpZ2h0PSI0LjI1IiByeD0iMi4xMjUiIGZpbGw9IiNEMURGRUMiLz4KICA8cmVjdCB4PSI4IiB5PSIyMyIgd2lkdGg9IjguNSIgaGVpZ2h0PSI0LjI1IiByeD0iMi4xMjUiIGZpbGw9IiNEMURGRUMiLz4KICA8cmVjdCB4PSIyNi41IiB5PSI4IiB3aWR0aD0iNS41IiBoZWlnaHQ9IjIwIiByeD0iMi43NSIgZmlsbD0iI0U4QjY2QiIvPgogIDxjaXJjbGUgY3g9IjI5LjI1IiBjeT0iMTIuMjUiIHI9IjEuMiIgZmlsbD0iIzdDNUQyRCIvPgogIDxwYXRoIGQ9Ik0yOC4yIDE2LjRoMi4xTTI4LjIgMTkuMmgyLjFNMjguMiAyMmgyLjEiIHN0cm9rZT0iIzdDNUQyRCIgc3Ryb2tlLXdpZHRoPSIxLjEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K",
+      "author": "404-BugNotFound",
+      "homepage": "https://github.com/404-BugNotFound/dsh-plugins#readme",
+      "repository": {
+        "url": "https://github.com/404-BugNotFound/dsh-plugins",
+        "directory": "dsh-session-overview"
+      },
+      "keywords": [
+        "dsh",
+        "plugin",
+        "sidebar",
+        "overview",
+        "mcp",
+        "git",
+        "session"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1798193916,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/404-BugNotFound/dsh-plugins",
+            "commit": "2a1f34d960f1842aaa7aa795ed56a2e7ab6f6341",
+            "path": "dsh-session-overview"
+          }
+        }
+      ]
+    }
+  ]
+}

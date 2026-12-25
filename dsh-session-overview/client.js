@@ -14,6 +14,8 @@ window.__ModuleLoader__.load({
     const MCP_PREFERENCE_ROUTE = 'dsh-session-overview/mcp-preference';
     const SNAPSHOT_POLL_MS = 20_000;
     const ACCOUNT_POLL_MS = 60_000;
+    const TAB_TIP_DELAY_MS = 500;
+    const TAB_TITLE_SELECTOR = '[data-sidebar-right-panel] [data-dockkit-tab-title]';
 
     const en = {
       'panel.title': 'Overview',
@@ -288,6 +290,33 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
   mask-image: none !important;
   -webkit-mask-image: none !important;
 }
+
+/* The docking kit owns the tab markup and has no title tooltip of its own.
+   A body portal bubble shows the untruncated label after the pointer rests on
+   a tab for half a second, using the same tokens and delay as DSH's Tooltip. */
+.dso-tab-tip {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  margin: 0;
+  padding: 3px 7px;
+  border-radius: var(--dsw-radius-sm, 6px);
+  background: var(--dsw-alias-tooltip-bg, #1f2328);
+  color: var(--dsw-alias-tooltip-label, #fff);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  animation: dso-tab-tip-in 150ms var(--ds-ease-in-out, ease);
+}
+.dso-tab-tip[hidden] { display: none; }
+@keyframes dso-tab-tip-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dso-tab-tip { animation: none; } }
 
 /* The always-visible Session panel occupies the old "Environment" spot beside
    the chat. Keep only the overview section there and drop the built-in
@@ -2896,6 +2925,103 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
             locale: NS,
           }, OverviewPanel),
         );
+
+        // The right-sidebar tab chips are capped to roughly three CJK characters
+        // by the stylesheet above. After the pointer rests on a truncated title
+        // for half a second, show the complete title in a body-level bubble so
+        // the sidebar's clipping and stacking contexts cannot hide it.
+        ctx.effect(() => {
+          const tip = document.createElement('div');
+          tip.className = 'dso-tab-tip';
+          tip.setAttribute('role', 'tooltip');
+          tip.setAttribute('data-dso-tab-tip', '');
+          tip.hidden = true;
+          document.body.appendChild(tip);
+          let anchor = null;
+          let timer = 0;
+
+          const titleAt = (target) => (
+            target && typeof target.closest === 'function'
+              ? target.closest(TAB_TITLE_SELECTOR)
+              : null
+          );
+          const clearTimer = () => {
+            if (!timer) return;
+            clearTimeout(timer);
+            timer = 0;
+          };
+          const hide = () => {
+            clearTimer();
+            tip.hidden = true;
+          };
+          const forget = () => {
+            hide();
+            anchor = null;
+          };
+          const place = () => {
+            if (!anchor || !anchor.isConnected) {
+              forget();
+              return;
+            }
+            const text = (anchor.textContent || '').trim();
+            if (!text) {
+              forget();
+              return;
+            }
+            const chip = anchor.closest('[data-dockkit-tab]') || anchor;
+            tip.textContent = text;
+            tip.hidden = false;
+            const rect = chip.getBoundingClientRect();
+            const box = tip.getBoundingClientRect();
+            const margin = 8;
+            const gap = 6;
+            const left = Math.max(
+              margin,
+              Math.min(rect.left + rect.width / 2 - box.width / 2, window.innerWidth - box.width - margin),
+            );
+            let top = rect.bottom + gap;
+            if (top + box.height > window.innerHeight - margin) top = rect.top - box.height - gap;
+            tip.style.left = `${Math.round(left)}px`;
+            tip.style.top = `${Math.round(Math.max(margin, top))}px`;
+          };
+          const onOver = (event) => {
+            if (event.sourceCapabilities && event.sourceCapabilities.firesTouchEvents) return;
+            const next = titleAt(event.target);
+            if (!next || next === anchor) return;
+            forget();
+            anchor = next;
+            timer = setTimeout(() => {
+              timer = 0;
+              place();
+            }, TAB_TIP_DELAY_MS);
+          };
+          const onOut = (event) => {
+            if (!anchor || titleAt(event.relatedTarget) === anchor) return;
+            forget();
+          };
+          const onPointerDown = () => forget();
+          const onKeyDown = (event) => {
+            if (event.key === 'Escape') forget();
+          };
+          document.addEventListener('mouseover', onOver, true);
+          document.addEventListener('mouseout', onOut, true);
+          document.addEventListener('pointerdown', onPointerDown, true);
+          document.addEventListener('pointercancel', onPointerDown, true);
+          document.addEventListener('scroll', forget, true);
+          document.addEventListener('keydown', onKeyDown, true);
+          window.addEventListener('resize', forget);
+          return () => {
+            clearTimer();
+            document.removeEventListener('mouseover', onOver, true);
+            document.removeEventListener('mouseout', onOut, true);
+            document.removeEventListener('pointerdown', onPointerDown, true);
+            document.removeEventListener('pointercancel', onPointerDown, true);
+            document.removeEventListener('scroll', forget, true);
+            document.removeEventListener('keydown', onKeyDown, true);
+            window.removeEventListener('resize', forget);
+            tip.remove();
+          };
+        }, 'session-overview: tab title tooltip');
 
         // Older versions opened Overview as a right-sidebar tab. Remove those
         // persisted tabs as their session comes on screen; the cards now live

@@ -37,13 +37,21 @@ C:\Users\<你的用户名>\dsh-plugins\dsh-session-overview
 
 ### 方法二：让 DSH 直接从 GitHub 安装
 
-在 DSH 会话中让智能体执行下面的操作（把 `<完整提交号>` 换成本仓库某次提交的 40 位 SHA）：
+把下面这条地址完整粘贴到 DSH 的 **插件 → 添加插件** 输入框（安装仓库 `main` 分支里的 `dsh-session-overview` 子目录）：
 
 ```text
-plugin_manager install_bundle target: "https://github.com/404-BugNotFound/dsh-plugins.git#<完整提交号>&path:/dsh-session-overview"
+https://github.com/404-BugNotFound/dsh-plugins.git#main&path:/dsh-session-overview
 ```
 
-也可以直接在 **添加插件** 的输入框中粘贴同样的 Git 地址。从私有仓库直接安装需要这台电脑的 Git 已配置 GitHub 凭据（例如先执行 `gh auth login`，再执行 `gh auth setup-git`）。
+也可以在 DSH 会话中让智能体执行：
+
+```text
+plugin_manager install_bundle target: "https://github.com/404-BugNotFound/dsh-plugins.git#main&path:/dsh-session-overview"
+```
+
+需要固定版本时，把 `main` 换成某次提交的完整 40 位 SHA。地址中的 `&path:` 是 pnpm 用来选择仓库子目录的参数，请把整条地址作为一条内容输入。
+
+从私有仓库直接安装需要这台电脑的 Git 已配置 GitHub 凭据（例如先执行 `gh auth login`，再执行 `gh auth setup-git`）；如果 Git 拉取失败，用方法一克隆后安装即可。
 
 ## 开发
 

@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and caches
+*.log
+.cache/
+__pycache__/
+*.pyc
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

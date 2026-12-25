@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session overview sidebar",
+    "description": "Adds project-less Chats above the Workspace browser and an always-visible Overview in place of the session panel's Environment section: workspace/Git details, balance refresh, subagents with model/reasoning and state icons, gray spinners for running sessions, and per-session or all-session MCP switches. The session header keeps only Open in Explorer, an Overview-panel toggle and a sidebar toggle; there is no Overview tab."
+  }
+}

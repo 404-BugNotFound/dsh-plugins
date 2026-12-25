@@ -1,0 +1,59 @@
+# DSH 插件工作区
+
+个人 DeepSeek Harness（DSH）插件源码集合。每个插件放在独立的子目录中，目录本身就是一个可以直接安装的 DSH bundle。
+
+## 插件
+
+| 目录 | 包名 | 版本 | 说明 |
+| --- | --- | --- | --- |
+| [dsh-session-overview](./dsh-session-overview) | `@local/session-overview-sidebar` | 1.0.0 | 会话概览侧栏：左侧“聊天”区、工作区/Git 概览、DeepSeek 余额、子智能体与按会话的 MCP 开关。 |
+
+各插件的功能、数据来源和限制见其目录内的 README。
+
+## 在其他电脑上安装
+
+前置条件：这台电脑已安装 DeepSeek Harness（当前开发环境为 0.4.0-alpha.1）和 Git。本仓库是私有仓库，因此需要先在这台电脑上登录有权限的 GitHub 账号。
+
+### 方法一：克隆后从本地目录安装（推荐）
+
+```powershell
+gh auth login          # 如果还没登录 GitHub
+gh repo clone 404-BugNotFound/dsh-plugins
+```
+
+已经配置好 Git 凭据时也可以用：
+
+```powershell
+git clone https://github.com/404-BugNotFound/dsh-plugins.git
+```
+
+然后打开 DSH 的 **插件（Plugins）→ 添加插件（Add plugin）**，填入插件目录的**绝对路径**，例如：
+
+```text
+C:\Users\<你的用户名>\dsh-plugins\dsh-session-overview
+```
+
+安装完成后确认插件已启用。如果界面没有立即更新，刷新页面或重启 DSH。
+
+### 方法二：让 DSH 直接从 GitHub 安装
+
+在 DSH 会话中让智能体执行下面的操作（把 `<完整提交号>` 换成本仓库某次提交的 40 位 SHA）：
+
+```text
+plugin_manager install_bundle target: "https://github.com/404-BugNotFound/dsh-plugins.git#<完整提交号>&path:/dsh-session-overview"
+```
+
+也可以直接在 **添加插件** 的输入框中粘贴同样的 Git 地址。从私有仓库直接安装需要这台电脑的 Git 已配置 GitHub 凭据（例如先执行 `gh auth login`，再执行 `gh auth setup-git`）。
+
+## 开发
+
+- 每个插件目录自带 `package.json` 和 DSH 插件清单（`dsh.bundle` / `dsh.client`），当前插件是纯 JavaScript，没有构建步骤。
+- 本机开发时，在 DSH 的 **插件 → 添加插件** 中选择插件目录，会以 `link:` 方式安装。修改源码后刷新页面或重启 DSH 即可生效。
+- 运行某个插件的测试：
+
+```powershell
+cd dsh-session-overview
+npm test
+```
+
+- 新增插件：在本工作区新建独立的子目录，让该目录本身成为可安装的 DSH bundle，并在上面的“插件”表格中登记。

@@ -365,37 +365,49 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
   background: transparent;
 }
 [data-session-panel] .dso-body {
-  padding: 0 0 4px;
+  padding: 2px 8px 12px;
 }
 
 /* Windows display scaling shrinks the CSS viewport (a 3840px 4K window at
    300% is only 1280px wide). With the adaptive chat column near its widest
    880px there is no room for DSH to dock the default 348px panel gutter, so
-   it falls back to an overlay that covers the transcript. Up to 1550px,
-   use a compact dock (16px clear, 8px edge, 276px panel = 300px reserve)
+   it falls back to an overlay that covers the transcript. Up to 1500px,
+   use a compact dock (32px clear, 8px edge, 276px panel = 316px reserve)
    and limit the chat column so the measured scrollport keeps 32px composer
-   clearance, that 300px reserve and an 8px safety margin (340px). A 470px
+   clearance, that 316px reserve and an 8px safety margin (356px). A 454px
    floor keeps the transcript readable; below that, DSH's overlay fallback
-   remains. Above 1550px the default 348px reserve fits even for the widest
-   880px chat column. Embedded conversations manage their own width and are
-   left alone. */
-@media (max-width: 1550px) {
+   remains. Above 1500px, keep the default dock metrics and cap only a saved
+   chat width that would not leave 32px composer clearance, the 348px
+   reserve and 8px safety (388px); the widest 880px column then fits from
+   about 1547px. Embedded conversations manage their own width and are left
+   alone. */
+@media (max-width: 1500px) {
   [data-conversation-content]:not([data-conversation-variant='embedded']) {
     --dso-narrow-chat-width: min(
-      var(--dsh-chat-user-width, 680px),
-      max(470px, calc(var(--dsh-conversation-viewport-width) - 340px))
+      var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 1000px) * 0.64), 880px)),
+      max(454px, calc(var(--dsh-conversation-viewport-width) - 356px))
     );
     --dsh-chat-content-width: var(--dso-narrow-chat-width) !important;
     --dsh-chat-content-width-resolved: var(--dso-narrow-chat-width) !important;
-    --panel-clear: 16px !important;
+    --panel-clear: 32px !important;
     --panel-edge: 8px !important;
     --panel-min-width: 276px !important;
   }
   [data-conversation-content]:not([data-conversation-variant='embedded']) [data-session-panel],
   [data-conversation-content]:not([data-conversation-variant='embedded']) [data-session-panel-probe] {
-    --panel-clear: 16px !important;
+    --panel-clear: 32px !important;
     --panel-edge: 8px !important;
     --panel-min-width: 276px !important;
+  }
+}
+@media (min-width: 1501px) {
+  [data-conversation-content]:not([data-conversation-variant='embedded']) {
+    --dso-wide-chat-width: min(
+      var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 1000px) * 0.64), 880px)),
+      max(680px, calc(var(--dsh-conversation-viewport-width) - 388px))
+    );
+    --dsh-chat-content-width: var(--dso-wide-chat-width) !important;
+    --dsh-chat-content-width-resolved: var(--dso-wide-chat-width) !important;
   }
 }
 
@@ -767,7 +779,7 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
 .dso-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   padding: 12px 12px 26px;
 }
@@ -1313,7 +1325,7 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
 
 @container (max-width: 330px) {
   .dso-body { padding-left: 9px; padding-right: 9px; }
-  .dso-card { padding: 11px 12px; border-radius: 14px; }
+  .dso-card { padding: 12px; border-radius: 14px; }
   .dso-repo-facts { gap: 8px; }
 }
 

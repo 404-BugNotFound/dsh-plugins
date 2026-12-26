@@ -6,7 +6,7 @@ DeepSeek Harness（DSH）插件源码集合。每个插件放在独立的子目�
 
 | 目录 | 包名 | 版本 | 说明 |
 | --- | --- | --- | --- |
-| [dsh-session-overview](./dsh-session-overview) | `@local/session-overview-sidebar` | 1.0.1 | 会话概览侧栏：左侧“聊天”区、工作区/Git 概览、DeepSeek 余额、子智能体与按会话的 MCP 开关。 |
+| [dsh-session-overview](./dsh-session-overview) | `@local/session-overview-sidebar` | 1.0.2 | 会话概览侧栏：左侧“聊天”区、工作区/Git 概览、DeepSeek 余额、子智能体与按会话的 MCP 开关。 |
 
 各插件的功能、数据来源和限制见其目录内的 README。
 

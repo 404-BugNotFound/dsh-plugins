@@ -368,6 +368,37 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
   padding: 0 0 4px;
 }
 
+/* Windows display scaling shrinks the CSS viewport (a 3840px 4K window at
+   300% is only 1280px wide). With the adaptive chat column near its widest
+   880px there is no room for DSH to dock the default 348px panel gutter, so
+   it falls back to an overlay that covers the transcript. Up to 1550px,
+   use a compact dock (16px clear, 8px edge, 276px panel = 300px reserve)
+   and limit the chat column so the measured scrollport keeps 32px composer
+   clearance, that 300px reserve and an 8px safety margin (340px). A 470px
+   floor keeps the transcript readable; below that, DSH's overlay fallback
+   remains. Above 1550px the default 348px reserve fits even for the widest
+   880px chat column. Embedded conversations manage their own width and are
+   left alone. */
+@media (max-width: 1550px) {
+  [data-conversation-content]:not([data-conversation-variant='embedded']) {
+    --dso-narrow-chat-width: min(
+      var(--dsh-chat-user-width, 680px),
+      max(470px, calc(var(--dsh-conversation-viewport-width) - 340px))
+    );
+    --dsh-chat-content-width: var(--dso-narrow-chat-width) !important;
+    --dsh-chat-content-width-resolved: var(--dso-narrow-chat-width) !important;
+    --panel-clear: 16px !important;
+    --panel-edge: 8px !important;
+    --panel-min-width: 276px !important;
+  }
+  [data-conversation-content]:not([data-conversation-variant='embedded']) [data-session-panel],
+  [data-conversation-content]:not([data-conversation-variant='embedded']) [data-session-panel-probe] {
+    --panel-clear: 16px !important;
+    --panel-edge: 8px !important;
+    --panel-min-width: 276px !important;
+  }
+}
+
 .dso-scroll-hint {
   position: sticky;
   bottom: 10px;

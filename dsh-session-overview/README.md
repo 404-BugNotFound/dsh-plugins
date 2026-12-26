@@ -26,13 +26,14 @@ The cards live in the always-visible Session panel beside the chat — the spot 
 - **Workspace / Git** — folder name, branch, changed-file count with `+added / −deleted` lines, and context occupancy with a slim progress bar. Missing or non-Git directories show a clear message.
 - **Usage** — DeepSeek balance (recharge and bonus wallets combined per currency) with a manual refresh icon beside the **用量** heading. That button refreshes only the balance request; the normal snapshot polling is unchanged.
 - **Subagents** — running local subagent rows show an animated two-tone spinner ring (which keeps animating even when the system requests reduced motion); completed rows show a green check, and idle rows keep their muted ring glyph. The accessible label names the state. The second line is `名称 · 模型名 / 思考等级` with the raw effort id, for example `ux-reviewer · deepseek-v4.1-flash-1214 / max` (the state stays on the icon and in the accessible label). Live duration is shown at the end of the row. Clicking a local row opens DSH's built-in subagent chat in the right sidebar; the trailing arrow opens it in the main pane. External tasks stay informational.
-- **MCP** — live state, tool count and a switch per server. The section has an **Apply to** scope selector:
+- **MCP** — a compact row per server with the switch on the left and the name on the right. Connection-state dots and labels are intentionally not shown; the section header count is the number enabled/total, and the tool count remains in the row's tooltip. The section has an **Apply to** scope selector:
   - **This session** (default) changes only the current session's override and applies immediately.
   - **All sessions** changes the saved default for every session, including sessions created later, and clears per-server overrides so the new default is uniform.
   - A new install, or a migration from the old per-session-only file, enables every currently available MCP server by default. Explicit per-session exclusions from the old file are preserved.
   - Toggling a server off hides its `mcp__<server>__*` tools from that session's model (and its subagents) on the next model step. Toggling it on makes them visible again. No Host restart is needed. The switch changes **per-session tool availability**; it does not stop or restart the global MCP connection process.
   - The MCP card lists managed `mcpManager` rows, static `dsh-mcp-client` / manager server rows from the Loader (such as the profile's `mcp-exa`), and any remaining `mcp__…` tool namespaces.
 - **Collapsible sections** — click a section heading to fold or unfold its body. Refresh errors keep already-shown data and offer a retry through the stale notice.
+- **Long lists** — the Subagents and MCP lists show at most five entries by default. When more exist, **Show more** expands the full list and **Show less** collapses it back to five.
 
 Right-sidebar tab chips size to their titles and wrap onto another row when needed. A long chip is capped at about **three CJK characters** (81px total, 47px title including its 8px fade) and fades out over its last 8px; shorter chips keep their exact content width.
 

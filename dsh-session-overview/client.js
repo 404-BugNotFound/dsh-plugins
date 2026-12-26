@@ -16,6 +16,7 @@ window.__ModuleLoader__.load({
     const ACCOUNT_POLL_MS = 60_000;
     const TAB_TIP_DELAY_MS = 500;
     const TAB_TITLE_SELECTOR = '[data-sidebar-right-panel] [data-dockkit-tab-title]';
+    const LIST_LIMIT = 5;
 
     const en = {
       'panel.title': 'Overview',
@@ -83,17 +84,6 @@ window.__ModuleLoader__.load({
       'mcp.error': 'Could not read MCP status',
       'mcp.unavailable': 'MCP manager is unavailable',
       'mcp.empty': 'No MCP servers configured',
-      'mcp.state.connected': 'Connected',
-      'mcp.state.disabled': 'Disabled',
-      'mcp.state.connecting': 'Connecting',
-      'mcp.state.reconnecting': 'Reconnecting',
-      'mcp.state.waiting-credentials': 'Waiting for credentials',
-      'mcp.state.waiting-authorization': 'Waiting for authorization',
-      'mcp.state.failed': 'Failed',
-      'mcp.state.closed': 'Closed',
-      'mcp.state.unknown': 'Unknown',
-      'mcp.disabledSession': 'Disabled here',
-      'mcp.disabledDefault': 'Disabled by default',
       'mcp.helper.session': 'Saved for this session only and applied immediately.',
       'mcp.helper.all': 'Saved as the default for all sessions; new sessions inherit it.',
       'mcp.scope.label': 'Apply to',
@@ -124,6 +114,8 @@ window.__ModuleLoader__.load({
       'chat.time.months': '{n}mo',
       'chat.time.years': '{n}y',
       'common.retry': 'Retry',
+      'common.showMore': 'Show more',
+      'common.collapse': 'Show less',
       'duration.lessThanSecond': '<1s',
       'duration.seconds': '{seconds}s',
       'duration.minutesSeconds': '{minutes}m {seconds}s',
@@ -196,17 +188,6 @@ window.__ModuleLoader__.load({
       'mcp.error': '无法读取 MCP 状态',
       'mcp.unavailable': 'MCP 服务不可用',
       'mcp.empty': '尚未配置 MCP 服务器',
-      'mcp.state.connected': '已连接',
-      'mcp.state.disabled': '未启用',
-      'mcp.state.connecting': '连接中',
-      'mcp.state.reconnecting': '重连中',
-      'mcp.state.waiting-credentials': '等待凭据',
-      'mcp.state.waiting-authorization': '等待授权',
-      'mcp.state.failed': '连接失败',
-      'mcp.state.closed': '已关闭',
-      'mcp.state.unknown': '未知',
-      'mcp.disabledSession': '本会话已禁用',
-      'mcp.disabledDefault': '默认已禁用',
       'mcp.helper.session': '仅保存到当前会话，切换后立即生效。',
       'mcp.helper.all': '保存为所有会话的默认值，新会话也会继承。',
       'mcp.scope.label': '应用范围',
@@ -237,6 +218,8 @@ window.__ModuleLoader__.load({
       'chat.time.months': '{n} 个月',
       'chat.time.years': '{n} 年',
       'common.retry': '重试',
+      'common.showMore': '显示更多',
+      'common.collapse': '收起',
       'duration.lessThanSecond': '<1 秒',
       'duration.seconds': '{seconds} 秒',
       'duration.minutesSeconds': '{minutes} 分 {seconds} 秒',
@@ -245,10 +228,6 @@ window.__ModuleLoader__.load({
 
     const DICTIONARIES = { en, zh, ja: en, es: en, fr: en, de: en, ru: en, pt: en };
     const IDENTITY = (value) => value;
-    const MCP_STATES = new Set([
-      'connected', 'disabled', 'connecting', 'reconnecting', 'waiting-credentials',
-      'waiting-authorization', 'failed', 'closed',
-    ]);
 
     const CSS_TEXT = `
 header:has([data-dso-header-controls]) [data-session-panel-toggle],
@@ -976,6 +955,31 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
   margin-top: 8px;
   min-width: 0;
 }
+.dso-list-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 32px;
+  margin: 6px 0 0;
+  padding: 5px 10px;
+  border: 1px solid var(--dso-border);
+  border-radius: 10px;
+  background: var(--dso-soft-bg);
+  color: var(--dso-muted);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.dso-list-toggle:hover {
+  background: color-mix(in srgb, var(--dso-ink) 7%, var(--dso-card-bg));
+  color: var(--dso-ink);
+}
+.dso-list-toggle:focus-visible { outline: 2px solid var(--dso-accent); outline-offset: 2px; }
+.dso-list-toggle svg { flex: none; }
 
 .dso-usage-row {
   display: flex;
@@ -1233,60 +1237,21 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
 .dso-mcp-list { display: flex; flex-direction: column; min-width: 0; }
 .dso-mcp-row {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
   min-height: 42px;
   padding: 6px 2px;
   border-top: 1px solid var(--dso-border);
 }
 .dso-mcp-row:first-child { border-top: 0; }
-.dso-mcp-copy {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.dso-mcp-dot {
-  flex: none;
-  align-self: flex-start;
-  margin-top: 6px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--dso-muted);
-  opacity: 0.42;
-}
-.dso-mcp-row[data-tone="ok"] .dso-mcp-dot {
-  background: var(--dso-green);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dso-green) 14%, transparent);
-  opacity: 1;
-}
-.dso-mcp-row[data-tone="warn"] .dso-mcp-dot {
-  background: var(--dso-amber);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dso-amber) 14%, transparent);
-  opacity: 1;
-}
-.dso-mcp-row[data-tone="error"] .dso-mcp-dot {
-  background: var(--dso-red);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dso-red) 14%, transparent);
-  opacity: 1;
-}
 .dso-mcp-name {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   color: var(--dso-ink);
   font-size: 12px;
   font-weight: 500;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dso-mcp-state {
-  overflow: hidden;
-  color: var(--dso-muted);
-  font-size: 10.5px;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1340,7 +1305,7 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
 
 @media (prefers-reduced-motion: reduce) {
   .dso-spinner:not(.dso-agent-spinner):not(.dso-session-spinner), .dso-icon-button[data-spinning="true"] svg { animation: none; }
-  .dso-chevron, .dso-icon-button, .dso-agent-item, .dso-agent-open-main, .dso-switch, .dso-switch-thumb, .dso-segmented button { transition: none; }
+  .dso-chevron, .dso-icon-button, .dso-agent-item, .dso-agent-open-main, .dso-switch, .dso-switch-thumb, .dso-segmented button, .dso-list-toggle { transition: none; }
 }
 `;
 
@@ -1404,6 +1369,8 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
           return h('svg', props, h('path', { d: 'M9 6l6 6-6 6' }));
         case 'chevron-down':
           return h('svg', props, h('path', { d: 'M6 9l6 6 6-6' }));
+        case 'chevron-up':
+          return h('svg', props, h('path', { d: 'M6 15l6-6 6 6' }));
         case 'arrow-up-right':
           return h('svg', props,
             h('path', { d: 'M7 17L17 7' }),
@@ -1477,6 +1444,17 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
         open ? h('div', { id: panelId, className: 'dso-section-body' }, children) : null);
     }
 
+    function ListToggle({ expanded, onToggle, t }) {
+      return h('button', {
+        type: 'button',
+        className: 'dso-list-toggle',
+        'aria-expanded': expanded,
+        onClick: onToggle,
+      },
+      h(Icon, { name: expanded ? 'chevron-up' : 'chevron-down', size: 14 }),
+      h('span', null, t(expanded ? 'common.collapse' : 'common.showMore')));
+    }
+
     function AgentRow({ agent, isCurrent, onOpen, onOpenMain, t }) {
       const stateLabel = agent.external
         ? t('subagent.external')
@@ -1533,6 +1511,7 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
     }
 
     function SubagentsSection({ agents, runningCount, loading, error, partialError, currentSessionId, t, onOpen, onOpenMain, onRetry }) {
+      const [showAll, setShowAll] = useState(false);
       let aside = '';
       if (loading) aside = '…';
       else if (error) aside = '—';
@@ -1544,8 +1523,9 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
       else if (error) body = h(Notice, { error: true, actionLabel: t('common.retry'), onAction: onRetry }, t('subagent.error'));
       else if (agents.length === 0) body = h(Notice, null, t('subagent.empty'));
       else {
+        const visibleAgents = showAll ? agents : agents.slice(0, LIST_LIMIT);
         const list = h('div', { className: 'dso-agent-list' },
-          agents.map((agent) => h(AgentRow, {
+          visibleAgents.map((agent) => h(AgentRow, {
             key: agent.id,
             agent,
             isCurrent: agent.id === currentSessionId,
@@ -1553,44 +1533,32 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
             onOpenMain,
             t,
           })));
-        body = partialError
-          ? h(React.Fragment, null,
-            list,
-            h(Notice, { actionLabel: t('common.retry'), onAction: onRetry }, t('subagent.partialError')))
-          : list;
+        const toggle = agents.length > LIST_LIMIT
+          ? h(ListToggle, {
+            expanded: showAll,
+            onToggle: () => { setShowAll((value) => !value); },
+            t,
+          })
+          : null;
+        body = h(React.Fragment, null,
+          list,
+          toggle,
+          partialError
+            ? h(Notice, { actionLabel: t('common.retry'), onAction: onRetry }, t('subagent.partialError'))
+            : null);
       }
       return h(Section, { title: t('subagent.title'), aside, defaultOpen: true }, body);
     }
 
-    function mcpTone(state) {
-      if (state === 'connected') return 'ok';
-      if (state === 'failed') return 'error';
-      if (state === 'connecting' || state === 'reconnecting' || state === 'waiting-credentials' || state === 'waiting-authorization') return 'warn';
-      return 'idle';
-    }
-
     function McpRow({ server, t, onToggle, busy, scope, checked }) {
-      const stateKey = MCP_STATES.has(server.state) ? server.state : 'unknown';
       const enabled = checked === true;
-      const disabledNote = !enabled && stateKey !== 'disabled'
-        ? t(scope === 'all' ? 'mcp.disabledDefault' : 'mcp.disabledSession')
-        : '';
-      const label = disabledNote
-        ? `${t(`mcp.state.${stateKey}`)} · ${disabledNote}`
-        : t(`mcp.state.${stateKey}`);
       const activeScope = scope === 'all' ? 'all' : 'session';
       const toolText = Number.isFinite(server.toolCount) ? ` · ${t('mcp.toolCount', { count: server.toolCount })}` : '';
-      const detail = `${server.name} · ${label}${toolText}`;
+      const detail = `${server.name}${toolText}`;
       return h('div', {
         className: 'dso-mcp-row',
-        'data-tone': mcpTone(server.state),
-        'data-enabled': enabled ? 'true' : undefined,
         title: detail,
       },
-      h('span', { className: 'dso-mcp-dot', 'aria-hidden': true }),
-      h('span', { className: 'dso-mcp-copy' },
-        h('span', { className: 'dso-mcp-name' }, server.name),
-        h('span', { className: 'dso-mcp-state' }, label)),
       h('button', {
         type: 'button',
         role: 'switch',
@@ -1600,10 +1568,12 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
         title: t(`mcp.switchTitle.${activeScope}`),
         disabled: busy === true || typeof onToggle !== 'function',
         onClick: () => { onToggle(server, !enabled, activeScope); },
-      }, h('span', { className: 'dso-switch-thumb', 'aria-hidden': true })));
+      }, h('span', { className: 'dso-switch-thumb', 'aria-hidden': true })),
+      h('span', { className: 'dso-mcp-name' }, server.name));
     }
 
     function McpSection({ snapshot, t, onRetry, onToggle, busyServers, toggleError, scope = 'session', onScopeChange }) {
+      const [showAll, setShowAll] = useState(false);
       const data = snapshot.data;
       const mcp = data ? data.mcp : null;
       const loading = snapshot.loading && !data;
@@ -1627,6 +1597,8 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
       else if (!Array.isArray(mcp.servers) || mcp.servers.length === 0) body = h(Notice, null, t('mcp.empty'));
       else {
         const busy = busyServers || {};
+        const servers = mcp.servers;
+        const visibleServers = showAll ? servers : servers.slice(0, LIST_LIMIT);
         body = h(React.Fragment, null,
           h('div', { className: 'dso-mcp-scope' },
             h('span', { className: 'dso-mcp-scope-label' }, t('mcp.scope.label')),
@@ -1642,7 +1614,7 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
                 onClick: () => { if (typeof onScopeChange === 'function') onScopeChange('all'); },
               }, t('mcp.scope.all')))),
           h('p', { className: 'dso-mcp-hint' }, t(`mcp.helper.${activeScope}`)),
-          h('div', { className: 'dso-mcp-list' }, mcp.servers.map((server) => h(McpRow, {
+          h('div', { className: 'dso-mcp-list' }, visibleServers.map((server) => h(McpRow, {
             key: server.name,
             server,
             t,
@@ -1651,6 +1623,13 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
             checked: activeScope === 'all' ? server.defaultEnabled === true : server.enabled === true,
             busy: busy[server.name] === true,
           }))),
+          servers.length > LIST_LIMIT
+            ? h(ListToggle, {
+              expanded: showAll,
+              onToggle: () => { setShowAll((value) => !value); },
+              t,
+            })
+            : null,
           toggleError ? h('div', { className: 'dso-mcp-error', role: 'alert' }, t('mcp.saveFailed')) : null);
       }
 
@@ -2689,6 +2668,7 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
                 onRefresh: refreshAccount,
               }),
               h(SubagentsSection, {
+                key: sessionId,
                 agents,
                 runningCount,
                 loading: catalogLoading,
@@ -2720,6 +2700,7 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
                 },
               }),
               h(McpSection, {
+                key: `${sessionId}:${mcpScope}`,
                 snapshot,
                 t: translate,
                 onRetry: refresh,

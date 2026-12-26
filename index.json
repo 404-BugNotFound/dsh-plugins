@@ -37,12 +37,12 @@
       ],
       "versions": [
         {
-          "version": "1.0.4",
-          "publishTimestamp": 1798260581,
+          "version": "1.0.5",
+          "publishTimestamp": 1798279159,
           "source": {
             "type": "git",
             "url": "https://github.com/404-BugNotFound/dsh-plugins",
-            "commit": "e5aa9b05ab5da2cfb31ab052e8227f72d19637be",
+            "commit": "3f2ab1c2bc95d8a5666ff66e6ed1f98d71a79ca5",
             "path": "dsh-session-overview"
           }
         }

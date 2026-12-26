@@ -1,6 +1,6 @@
 {
   "name": "@local/session-overview-sidebar",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "Project-less chats, workspace/Git overview, DeepSeek balance, subagents and per-session MCP switches in the DSH sidebars.",
   "type": "module",

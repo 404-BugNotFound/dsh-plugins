@@ -1238,15 +1238,45 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
 .dso-mcp-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
   min-height: 42px;
   padding: 6px 2px;
   border-top: 1px solid var(--dso-border);
 }
 .dso-mcp-row:first-child { border-top: 0; }
-.dso-mcp-name {
+.dso-mcp-copy {
+  display: flex;
   flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.dso-mcp-dot {
+  flex: none;
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dso-muted);
+  opacity: 0.42;
+}
+.dso-mcp-row[data-tone="ok"] .dso-mcp-dot {
+  background: var(--dso-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dso-green) 14%, transparent);
+  opacity: 1;
+}
+.dso-mcp-row[data-tone="warn"] .dso-mcp-dot {
+  background: var(--dso-amber);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dso-amber) 14%, transparent);
+  opacity: 1;
+}
+.dso-mcp-row[data-tone="error"] .dso-mcp-dot {
+  background: var(--dso-red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dso-red) 14%, transparent);
+  opacity: 1;
+}
+.dso-mcp-name {
   min-width: 0;
   overflow: hidden;
   color: var(--dso-ink);
@@ -1550,6 +1580,13 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
       return h(Section, { title: t('subagent.title'), aside, defaultOpen: true }, body);
     }
 
+    function mcpTone(state) {
+      if (state === 'connected') return 'ok';
+      if (state === 'failed') return 'error';
+      if (state === 'connecting' || state === 'reconnecting' || state === 'waiting-credentials' || state === 'waiting-authorization') return 'warn';
+      return 'idle';
+    }
+
     function McpRow({ server, t, onToggle, busy, scope, checked }) {
       const enabled = checked === true;
       const activeScope = scope === 'all' ? 'all' : 'session';
@@ -1557,8 +1594,12 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
       const detail = `${server.name}${toolText}`;
       return h('div', {
         className: 'dso-mcp-row',
+        'data-tone': mcpTone(server.state),
         title: detail,
       },
+      h('span', { className: 'dso-mcp-dot', 'aria-hidden': true }),
+      h('span', { className: 'dso-mcp-copy' },
+        h('span', { className: 'dso-mcp-name' }, server.name)),
       h('button', {
         type: 'button',
         role: 'switch',
@@ -1568,8 +1609,7 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
         title: t(`mcp.switchTitle.${activeScope}`),
         disabled: busy === true || typeof onToggle !== 'function',
         onClick: () => { onToggle(server, !enabled, activeScope); },
-      }, h('span', { className: 'dso-switch-thumb', 'aria-hidden': true })),
-      h('span', { className: 'dso-mcp-name' }, server.name));
+      }, h('span', { className: 'dso-switch-thumb', 'aria-hidden': true })));
     }
 
     function McpSection({ snapshot, t, onRetry, onToggle, busyServers, toggleError, scope = 'session', onScopeChange }) {

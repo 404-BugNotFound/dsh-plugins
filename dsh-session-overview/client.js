@@ -92,6 +92,8 @@ window.__ModuleLoader__.load({
       'mcp.state.failed': 'Failed',
       'mcp.state.closed': 'Closed',
       'mcp.state.unknown': 'Unknown',
+      'mcp.disabledSession': 'Disabled here',
+      'mcp.disabledDefault': 'Disabled by default',
       'mcp.helper.session': 'Saved for this session only and applied immediately.',
       'mcp.helper.all': 'Saved as the default for all sessions; new sessions inherit it.',
       'mcp.scope.label': 'Apply to',
@@ -99,8 +101,8 @@ window.__ModuleLoader__.load({
       'mcp.scope.all': 'All sessions',
       'mcp.switchAria.session': 'Use {name} in this session',
       'mcp.switchAria.all': 'Use {name} in all sessions',
-      'mcp.switchTitle.session': 'Only this session. The change applies to the next model step.',
-      'mcp.switchTitle.all': 'Sets the default for every session, including new sessions.',
+      'mcp.switchTitle.session': 'Only this session. The change applies to the next model step; it does not disconnect the MCP server.',
+      'mcp.switchTitle.all': 'Sets the default for every session, including new sessions; it does not disconnect the MCP server.',
       'mcp.saveFailed': 'Could not update the MCP switch. Try again.',
       'mcp.toolCount': '{count} tools',
       'chat.title': 'Chats',
@@ -203,6 +205,8 @@ window.__ModuleLoader__.load({
       'mcp.state.failed': '连接失败',
       'mcp.state.closed': '已关闭',
       'mcp.state.unknown': '未知',
+      'mcp.disabledSession': '本会话已禁用',
+      'mcp.disabledDefault': '默认已禁用',
       'mcp.helper.session': '仅保存到当前会话，切换后立即生效。',
       'mcp.helper.all': '保存为所有会话的默认值，新会话也会继承。',
       'mcp.scope.label': '应用范围',
@@ -210,8 +214,8 @@ window.__ModuleLoader__.load({
       'mcp.scope.all': '所有会话',
       'mcp.switchAria.session': '在本会话使用 {name}',
       'mcp.switchAria.all': '在所有会话使用 {name}',
-      'mcp.switchTitle.session': '仅影响当前会话，下一次模型步骤生效。',
-      'mcp.switchTitle.all': '设为所有会话的默认值，新会话也会继承。',
+      'mcp.switchTitle.session': '仅影响当前会话，下一次模型步骤生效；不会断开 MCP 服务器。',
+      'mcp.switchTitle.all': '设为所有会话的默认值，新会话也会继承；不会断开 MCP 服务器。',
       'mcp.saveFailed': 'MCP 开关更新失败，请重试。',
       'mcp.toolCount': '{count} 个工具',
       'chat.title': '聊天',
@@ -1567,8 +1571,13 @@ header:has([data-dso-header-controls]) [data-conversation-header-corner] {
 
     function McpRow({ server, t, onToggle, busy, scope, checked }) {
       const stateKey = MCP_STATES.has(server.state) ? server.state : 'unknown';
-      const label = t(`mcp.state.${stateKey}`);
       const enabled = checked === true;
+      const disabledNote = !enabled && stateKey !== 'disabled'
+        ? t(scope === 'all' ? 'mcp.disabledDefault' : 'mcp.disabledSession')
+        : '';
+      const label = disabledNote
+        ? `${t(`mcp.state.${stateKey}`)} · ${disabledNote}`
+        : t(`mcp.state.${stateKey}`);
       const activeScope = scope === 'all' ? 'all' : 'session';
       const toolText = Number.isFinite(server.toolCount) ? ` · ${t('mcp.toolCount', { count: server.toolCount })}` : '';
       const detail = `${server.name} · ${label}${toolText}`;
